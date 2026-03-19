@@ -1,0 +1,18 @@
+{
+  "mappings": {
+    "properties": {
+      "id": {"type": "keyword"},
+      "name": {
+        "type": "text",
+        "fields": {
+          "keyword": {"type": "keyword"}
+        }
+      },
+      "status": {"type": "keyword"},
+      "age": {"type": "integer"},
+      "country": {"type": "keyword"},
+      "created_at": {"type": "date"},
+      "last_login_at": {"type": "date"}
+    }
+  }
+}

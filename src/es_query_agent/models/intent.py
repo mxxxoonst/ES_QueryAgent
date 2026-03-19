@@ -1,0 +1,41 @@
+"""Intent models produced by natural language parsing."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class FilterClause(BaseModel):
+    """A normalized filter clause extracted from natural language."""
+
+    field: str
+    operator: Literal["eq", "gt", "gte", "lt", "lte", "match"]
+    value: str
+
+
+class SortClause(BaseModel):
+    """A normalized sort clause extracted from natural language."""
+
+    field: str
+    order: Literal["asc", "desc"] = "desc"
+
+
+class ParsedIntent(BaseModel):
+    """Structured intent result used by downstream modules."""
+
+    index: str
+    original_text: str
+    language: Literal["zh", "en", "mixed", "unknown"] = "unknown"
+    filters: list[FilterClause] = Field(default_factory=list)
+    sorts: list[SortClause] = Field(default_factory=list)
+    source_fields: list[str] | None = None
+    size: int | None = None
+    from_: int | None = Field(default=None, alias="from")
+    query_types: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+    model_config = {
+        "populate_by_name": True,
+    }

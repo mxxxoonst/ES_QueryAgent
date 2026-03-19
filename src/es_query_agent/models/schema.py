@@ -1,0 +1,76 @@
+"""Index mapping schema models used by validation and DSL generation."""
+
+from __future__ import annotations
+
+from difflib import get_close_matches
+
+from pydantic import BaseModel, Field
+
+
+class IndexSchema(BaseModel):
+    """Flattened representation of an Elasticsearch index mapping."""
+
+    index: str
+    field_types: dict[str, str] = Field(default_factory=dict)
+
+    _NUMERIC_TYPES = {
+        "integer",
+        "long",
+        "short",
+        "byte",
+        "float",
+        "double",
+        "half_float",
+        "scaled_float",
+        "unsigned_long",
+    }
+    _RANGE_TYPES = _NUMERIC_TYPES | {"date", "date_nanos"}
+    _MATCH_TYPES = {"text", "keyword", "wildcard", "constant_keyword"}
+    _TERM_TYPES = _NUMERIC_TYPES | {"keyword", "boolean", "date", "date_nanos", "wildcard", "constant_keyword"}
+    _SORT_TYPES = _NUMERIC_TYPES | {"date", "date_nanos", "keyword", "boolean"}
+
+    def has_field(self, field: str) -> bool:
+        """Return whether a field exists in the flattened mapping."""
+        return field in self.field_types
+
+    def field_type(self, field: str) -> str | None:
+        """Get mapped ES type for a field, if present."""
+        return self.field_types.get(field)
+
+    def all_fields(self) -> list[str]:
+        """Return sorted field names known by this schema."""
+        return sorted(self.field_types.keys())
+
+    def suggest_field(self, field: str) -> str | None:
+        """Suggest a likely field name for typo-like unknown fields."""
+        match = get_close_matches(field, self.field_types.keys(), n=1, cutoff=0.6)
+        return match[0] if match else None
+
+    def can_term(self, field: str) -> bool:
+        """Return whether field type is suitable for term-like queries."""
+        field_type = self.field_type(field)
+        return field_type in self._TERM_TYPES
+
+    def can_match(self, field: str) -> bool:
+        """Return whether field type is suitable for match-like queries."""
+        field_type = self.field_type(field)
+        return field_type in self._MATCH_TYPES
+
+    def can_range(self, field: str) -> bool:
+        """Return whether field type is suitable for range queries."""
+        field_type = self.field_type(field)
+        return field_type in self._RANGE_TYPES
+
+    def can_sort(self, field: str) -> bool:
+        """Return whether field type is suitable for sorting."""
+        field_type = self.field_type(field)
+        return field_type in self._SORT_TYPES
+
+    def capabilities(self, field: str) -> dict[str, bool]:
+        """Return simplified M0 capability flags for a field."""
+        return {
+            "term": self.can_term(field),
+            "match": self.can_match(field),
+            "range": self.can_range(field),
+            "sort": self.can_sort(field),
+        }

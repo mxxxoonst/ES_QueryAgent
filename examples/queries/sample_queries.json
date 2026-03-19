@@ -1,0 +1,19 @@
+{
+  "examples": [
+    {
+      "language": "zh",
+      "index": "user",
+      "query_text": "查询 user 中 status=active 且 age>=18 的用户，按 created_at 倒序，返回前20条 id,name"
+    },
+    {
+      "language": "en",
+      "index": "user",
+      "query_text": "Find users in index user where status=active and age>=18, sort by created_at desc, return top 20 id and name"
+    },
+    {
+      "language": "zh",
+      "index": "user",
+      "query_text": "按 country 分组统计活跃用户数量，返回前10个国家"
+    }
+  ]
+}
