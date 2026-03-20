@@ -1,1 +1,1 @@
-"""Core utilities and cross-cutting concerns."""
+"""核心工具与横切关注点模块。"""

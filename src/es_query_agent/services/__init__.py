@@ -1,1 +1,1 @@
-"""Service-layer modules for planning, validation, and execution."""
+"""规划、校验与执行的服务层模块。"""

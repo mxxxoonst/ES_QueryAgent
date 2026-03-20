@@ -1,4 +1,4 @@
-"""HTTP routes for health checks and parser-first search flow."""
+"""健康检查与 parser-first 查询流程路由。"""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ router = APIRouter()
 
 @router.get("/health")
 def health() -> dict[str, str]:
-    """Return a minimal health response for liveness checks."""
+    """返回最小健康检查响应。"""
     return {"status": "ok"}
 
 
@@ -24,7 +24,7 @@ def search(
     request: SearchRequest = Body(...),
     service: QueryService = Depends(get_query_service),
 ) -> SearchResponse | JSONResponse:
-    """Execute parser-first placeholder query workflow."""
+    """执行 parser-first 查询流程。"""
     try:
         return service.search(request)
     except QueryAgentError as exc:

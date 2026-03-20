@@ -11,7 +11,7 @@ import httpx
 from es_query_agent.core.errors import QueryAgentError
 from es_query_agent.models.contract import ErrorCode
 
-
+#从ES的_mapping API中读取mapping
 class MappingProvider(Protocol):
     """Abstract mapping provider used by schema service."""
 

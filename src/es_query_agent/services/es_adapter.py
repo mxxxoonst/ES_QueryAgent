@@ -1,4 +1,4 @@
-"""Elasticsearch execution adapter with mock and real modes."""
+"""支持 mock/real 模式的 Elasticsearch 执行适配器。"""
 
 from __future__ import annotations
 
@@ -10,13 +10,13 @@ from es_query_agent.models.contract import ErrorCode
 
 
 class ElasticsearchAdapter:
-    """Execute search requests either in mock mode or against real ES."""
+    """在 mock 模式或真实 ES 上执行搜索请求。"""
 
     def __init__(self, settings: AppSettings) -> None:
         self._settings = settings
 
     def execute(self, *, index: str, dsl: dict, allow_scroll: bool, scroll_ttl: str | None) -> dict:
-        """Execute query and return normalized data payload."""
+        """执行查询并返回标准化数据结构。"""
         if self._settings.es_execution_mode.lower() == "mock":
             return {
                 "hits": [],

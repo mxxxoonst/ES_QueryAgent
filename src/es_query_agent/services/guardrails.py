@@ -1,5 +1,5 @@
 """Composable validation and guardrail rules for search safety boundaries."""
-
+#规则边界安全补充和风险告警
 from __future__ import annotations
 
 from dataclasses import dataclass, field

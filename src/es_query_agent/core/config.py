@@ -1,4 +1,4 @@
-"""Application configuration models and environment loading helpers."""
+"""应用配置模型与环境加载辅助模块。"""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 
 class AppSettings(BaseModel):
-    """Runtime settings for defaults, schema loading, and ES execution mode."""
+    """默认值、Schema 加载与 ES 执行模式的运行时配置。"""
 
     default_size: int = Field(default=20, ge=1, le=1000)
     default_timeout_ms: int = Field(default=5000, ge=100, le=60000)
@@ -29,7 +29,7 @@ def _to_bool(value: str | None, default: bool) -> bool:
 
 
 def load_settings() -> AppSettings:
-    """Load application settings from environment variables."""
+    """从环境变量加载应用配置。"""
     return AppSettings(
         default_size=int(os.getenv("DEFAULT_SIZE", "20")),
         default_timeout_ms=int(os.getenv("DEFAULT_TIMEOUT_MS", "5000")),

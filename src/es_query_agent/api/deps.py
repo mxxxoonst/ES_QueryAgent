@@ -1,9 +1,9 @@
-"""Dependency providers for FastAPI routes."""
+"""路由依赖提供器。"""
 
 from es_query_agent.core.config import load_settings
 from es_query_agent.services.query_service import QueryService
 
 
 def get_query_service() -> QueryService:
-    """Build query service via centralized settings loading."""
+    """通过统一配置加载并构建查询服务。"""
     return QueryService(load_settings())

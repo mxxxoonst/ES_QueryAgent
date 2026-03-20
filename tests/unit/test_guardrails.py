@@ -1,4 +1,4 @@
-"""Unit tests for composable guardrail engine behavior."""
+"""可组合护栏引擎行为单元测试。"""
 
 import pytest
 
@@ -9,7 +9,7 @@ from es_query_agent.services.guardrails import GuardrailEngine
 
 
 def test_guardrail_rejects_write_operation_keyword() -> None:
-    """Guardrails should reject explicit write-operation keywords."""
+    """护栏规则应拒绝显式写操作关键词。"""
     engine = GuardrailEngine()
     intent = ParsedIntent(index="user", original_text="delete by query")
 
@@ -21,7 +21,7 @@ def test_guardrail_rejects_write_operation_keyword() -> None:
 
 
 def test_guardrail_applies_default_size_and_timeout() -> None:
-    """Guardrails should backfill default size/timeout when missing."""
+    """缺少 size/timeout 时应由 Guardrails 自动补全。"""
     engine = GuardrailEngine()
     intent = ParsedIntent(index="user", original_text="status=active")
 
@@ -32,7 +32,7 @@ def test_guardrail_applies_default_size_and_timeout() -> None:
 
 
 def test_guardrail_marks_wildcard_heavy_query() -> None:
-    """Guardrails should mark wildcard-heavy text as high-risk."""
+    """包含大量通配符的文本应被标记为高风险。"""
     engine = GuardrailEngine()
     intent = ParsedIntent(index="user", original_text="name=*a*b*")
 

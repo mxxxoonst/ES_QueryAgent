@@ -1,5 +1,5 @@
 """Intent models produced by natural language parsing."""
-
+## 内部意图模型，ParsedIntent 整个系统内部的中间表示，自然语言-->ParsedIntent-->
 from __future__ import annotations
 
 from typing import Literal

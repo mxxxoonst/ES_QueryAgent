@@ -1,5 +1,6 @@
 """Index mapping schema models used by validation and DSL generation."""
-
+##ES mapping 扁平化得到field->type
+##判断某个field是否适合做term/match/range/sort等查询类型，供DSL生成等模块使用
 from __future__ import annotations
 
 from difflib import get_close_matches
@@ -45,7 +46,8 @@ class IndexSchema(BaseModel):
         """Suggest a likely field name for typo-like unknown fields."""
         match = get_close_matches(field, self.field_types.keys(), n=1, cutoff=0.6)
         return match[0] if match else None
-
+    
+    ## 判断field 类型是否与某种查询类型兼容的工具方法，供DSL生成等模块使用
     def can_term(self, field: str) -> bool:
         """Return whether field type is suitable for term-like queries."""
         field_type = self.field_type(field)

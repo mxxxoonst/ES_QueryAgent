@@ -1,4 +1,4 @@
-"""Guardrail validation for parsed query intent and schema constraints."""
+"""解析后查询意图与 Schema 约束的护栏校验模块。"""
 
 from __future__ import annotations
 
@@ -9,12 +9,12 @@ from es_query_agent.models.schema import IndexSchema
 
 
 class QueryValidator:
-    """Validate read-only constraints, field existence, and basic type compatibility."""
+    """校验只读约束、字段存在性与基础类型兼容性。"""
 
     _BLOCKED_KEYWORDS = ("delete", "update", "bulk", "_delete_by_query")
 
     def validate(self, intent: ParsedIntent, schema: IndexSchema) -> list[str]:
-        """Validate parsed intent and return non-blocking warnings."""
+        """校验解析后的 intent 并返回非阻断告警。"""
         lowered_text = intent.original_text.lower()
         for keyword in self._BLOCKED_KEYWORDS:
             if keyword in lowered_text:

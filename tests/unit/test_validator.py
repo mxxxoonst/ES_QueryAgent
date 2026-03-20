@@ -1,4 +1,4 @@
-"""Unit tests for schema-aware validation guardrails."""
+"""结构感知校验护栏单元测试。"""
 
 import pytest
 
@@ -10,7 +10,7 @@ from es_query_agent.services.validator import QueryValidator
 
 
 def test_validator_known_fields_pass() -> None:
-    """Validator should pass when fields and operators match schema capabilities."""
+    """字段与操作符符合 schema 能力时校验应通过。"""
     validator = QueryValidator()
     schema = IndexSchema(
         index="user",
@@ -37,7 +37,7 @@ def test_validator_known_fields_pass() -> None:
 
 
 def test_validator_rejects_unknown_field_with_suggestion() -> None:
-    """Validator should reject unknown fields and provide typo suggestions."""
+    """未知字段应被拒绝并返回拼写建议。"""
     validator = QueryValidator()
     schema = IndexSchema(index="user", field_types={"user_age": "integer"})
     intent = ParsedIntent(index="user", original_text="user_agee=1", filters=[FilterClause(field="user_agee", operator="eq", value="1")])
@@ -50,7 +50,7 @@ def test_validator_rejects_unknown_field_with_suggestion() -> None:
 
 
 def test_validator_rejects_invalid_field_type() -> None:
-    """Validator should reject type-incompatible operator usage."""
+    """类型与操作符不兼容时应被拒绝。"""
     validator = QueryValidator()
     schema = IndexSchema(index="user", field_types={"name": "text"})
     intent = ParsedIntent(index="user", original_text="name>=18", filters=[FilterClause(field="name", operator="gte", value="18")])
@@ -62,7 +62,7 @@ def test_validator_rejects_invalid_field_type() -> None:
 
 
 def test_validator_rejects_text_sort_with_keyword_suggestion() -> None:
-    """Validator should suggest .keyword when sorting by text field."""
+    """按 text 字段排序时应建议使用 .keyword。"""
     validator = QueryValidator()
     schema = IndexSchema(index="user", field_types={"name": "text", "name.keyword": "keyword"})
     intent = ParsedIntent(index="user", original_text="sort by name desc", sorts=[SortClause(field="name", order="desc")])

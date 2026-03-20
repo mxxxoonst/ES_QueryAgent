@@ -1,4 +1,4 @@
-"""Application entrypoint for the FastAPI service."""
+"""服务应用入口。"""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from es_query_agent.models.contract import ErrorCode, ErrorDetail, ErrorResponse
 
 
 def create_app() -> FastAPI:
-    """Create and configure the FastAPI application instance."""
+    """创建并配置 FastAPI 应用实例。"""
     app = FastAPI(
         title="ES Query Agent",
         version="0.1.0",
@@ -20,6 +20,7 @@ def create_app() -> FastAPI:
     app.include_router(router)
 
     @app.exception_handler(RequestValidationError)
+    #在FastAPI时间循环中异常处理必须是异步的
     async def validation_exception_handler(_, exc: RequestValidationError) -> JSONResponse:
         first_error = exc.errors()[0] if exc.errors() else {"msg": "Invalid request payload."}
         detail = ErrorDetail(

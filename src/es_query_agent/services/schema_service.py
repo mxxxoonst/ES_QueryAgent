@@ -1,4 +1,4 @@
-"""Schema understanding service for loading and flattening index mappings."""
+"""用于加载并扁平化索引 mapping 的 Schema 理解服务。"""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ from es_query_agent.services.schema_provider import (
 
 
 class SchemaService:
-    """Load index schema via pluggable mapping providers."""
+    """通过可插拔 Mapping Provider 加载索引 Schema。"""
 
     def __init__(self, settings: AppSettings, provider: MappingProvider | None = None) -> None:
         self._settings = settings
         self._provider = provider or self._build_provider(settings)
 
     def load_index_schema(self, index: str) -> IndexSchema:
-        """Load and flatten mapping for the given index."""
+        """加载并扁平化指定索引的 mapping。"""
         payload = self._provider.get_mapping(index)
         mapping = self._extract_mapping_payload(payload, index=index)
         field_types = self._flatten_properties(mapping.get("properties", {}))

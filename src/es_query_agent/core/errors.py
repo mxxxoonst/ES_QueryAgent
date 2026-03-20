@@ -1,10 +1,10 @@
-"""Application-level exception and error-code definitions."""
+"""应用层异常与错误码定义。"""
 
 from es_query_agent.models.contract import ErrorCode
 
 
 class QueryAgentError(Exception):
-    """Domain error mapped to API error contract."""
+    """映射到 API 错误契约的领域异常。"""
 
     def __init__(
         self,

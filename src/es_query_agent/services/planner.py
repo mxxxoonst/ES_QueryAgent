@@ -1,16 +1,16 @@
-"""Placeholder for natural language intent extraction and query planning."""
+"""自然语言意图抽取与查询规划占位模块。"""
 
 from es_query_agent.models.query import SearchRequest
 
 
 class QueryPlanner:
-    """Build an internal query plan from natural language input.
+    """根据自然语言输入构建内部查询计划。
 
-    Future implementation will orchestrate LLM-based planning.
+    后续实现将接入基于大模型的规划能力。
     """
 
     def plan(self, request: SearchRequest) -> dict:
-        """Return a stub plan that can be consumed by downstream modules."""
+        """返回可供下游模块消费的占位计划。"""
         return {
             "index": request.index,
             "intent": "search",

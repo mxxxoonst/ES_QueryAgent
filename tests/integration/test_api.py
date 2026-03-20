@@ -1,4 +1,4 @@
-"""Integration tests for /_search contract and validation behavior."""
+"""/_search 契约与校验行为的集成测试。"""
 
 from fastapi.testclient import TestClient
 
@@ -9,7 +9,7 @@ client = TestClient(app)
 
 
 def test_search_valid_request() -> None:
-    """Should accept valid request and return contract-shaped response."""
+    """应接受合法请求并返回契约结构响应。"""
     response = client.request(
         "GET",
         "/_search",
@@ -46,7 +46,7 @@ def test_search_valid_request() -> None:
 
 
 def test_search_missing_index() -> None:
-    """Should return INVALID_REQUEST when index is missing."""
+    """缺少 index 时应返回 INVALID_REQUEST。"""
     response = client.request(
         "GET",
         "/_search",
@@ -64,7 +64,7 @@ def test_search_missing_index() -> None:
 
 
 def test_search_missing_query_text() -> None:
-    """Should return INVALID_REQUEST when query_text is missing."""
+    """缺少 query_text 时应返回 INVALID_REQUEST。"""
     response = client.request(
         "GET",
         "/_search",
@@ -82,7 +82,7 @@ def test_search_missing_query_text() -> None:
 
 
 def test_search_invalid_options() -> None:
-    """Should return INVALID_REQUEST when options violate constraints."""
+    """当 options 不符合约束时应返回 INVALID_REQUEST。"""
     response = client.request(
         "GET",
         "/_search",
@@ -106,7 +106,7 @@ def test_search_invalid_options() -> None:
 
 
 def test_search_write_operation_rejected_with_contract_error() -> None:
-    """Write-operation keyword should be rejected by guardrails."""
+    """包含写操作关键词时应被护栏拒绝。"""
     response = client.request(
         "GET",
         "/_search",
@@ -124,7 +124,7 @@ def test_search_write_operation_rejected_with_contract_error() -> None:
 
 
 def test_search_defaults_size_timeout_effective() -> None:
-    """Default size/timeout should apply when options are omitted."""
+    """省略 options 时应应用默认 size/timeout。"""
     response = client.request(
         "GET",
         "/_search",
@@ -141,7 +141,7 @@ def test_search_defaults_size_timeout_effective() -> None:
 
 
 def test_search_wildcard_heavy_query_marked() -> None:
-    """Wildcard-heavy query should be marked by warning list."""
+    """当查询包含大量通配符时应加入 warning 列表。"""
     response = client.request(
         "GET",
         "/_search",

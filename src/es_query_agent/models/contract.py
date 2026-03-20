@@ -1,5 +1,5 @@
 """External request and response contract models for the /_search API."""
-
+# 定义了外部请求和响应、错误码、上下文、多步查询时的保存状态
 from __future__ import annotations
 
 from enum import StrEnum

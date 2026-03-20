@@ -1,4 +1,4 @@
-"""Top-level package for the Elasticsearch Query Agent service."""
+"""查询助手服务顶层包。"""
 
 __all__ = ["__version__"]
 

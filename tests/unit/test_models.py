@@ -1,10 +1,10 @@
-"""Unit tests for request/response contract models."""
+"""请求/响应契约模型单元测试。"""
 
 from es_query_agent.models.contract import SearchRequest
 
 
 def test_search_request_defaults() -> None:
-    """SearchRequest should apply nested default options/context values."""
+    """查询请求模型应应用嵌套配置项的默认值。"""
     model = SearchRequest(index="user", query_text="status=active")
 
     assert model.session_id is None
