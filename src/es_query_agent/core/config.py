@@ -21,6 +21,8 @@ class AppSettings(BaseModel):
     es_base_url: str = "http://localhost:9200"
     es_request_timeout_s: float = 10.0
 
+    enable_agent_runtime: bool = False
+
 
 def _to_bool(value: str | None, default: bool) -> bool:
     if value is None:
@@ -39,4 +41,5 @@ def load_settings() -> AppSettings:
         es_execution_mode=os.getenv("ES_EXECUTION_MODE", "mock"),
         es_base_url=os.getenv("ES_BASE_URL", "http://localhost:9200"),
         es_request_timeout_s=float(os.getenv("ES_REQUEST_TIMEOUT_S", "10.0")),
+        enable_agent_runtime=_to_bool(os.getenv("ENABLE_AGENT_RUNTIME"), False),
     )

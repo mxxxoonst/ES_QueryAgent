@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class FilterClause(BaseModel):
@@ -29,6 +29,8 @@ class ParsedIntent(BaseModel):
     original_text: str
     language: Literal["zh", "en", "mixed", "unknown"] = "unknown"
     filters: list[FilterClause] = Field(default_factory=list)
+    must: list[FilterClause] = Field(default_factory=list)
+    should: list[FilterClause] = Field(default_factory=list)
     sorts: list[SortClause] = Field(default_factory=list)
     source_fields: list[str] | None = None
     size: int | None = None
@@ -39,3 +41,19 @@ class ParsedIntent(BaseModel):
     model_config = {
         "populate_by_name": True,
     }
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize_legacy_keys(cls, value):
+        """Accept legacy parser keys while converging on unified field names."""
+        if not isinstance(value, dict):
+            return value
+
+        normalized = dict(value)
+        if "query_types" not in normalized and "query_type" in normalized:
+            normalized["query_types"] = normalized.pop("query_type")
+        if "sorts" not in normalized and "sort" in normalized:
+            normalized["sorts"] = normalized.pop("sort")
+        if "from_" not in normalized and "from" in normalized:
+            normalized["from_"] = normalized.get("from")
+        return normalized

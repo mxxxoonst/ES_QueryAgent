@@ -1,13 +1,14 @@
 # ES Query Agent
 
-轻量级 Elasticsearch 查询助手（M0）。
+轻量级 Elasticsearch 查询助手（M0 + Phase2 Agent Runtime Skeleton）。
 
 目标是将中英文较结构化自然语言转换为安全、可解释的 Elasticsearch DSL，并在默认只读边界下执行（可切换 mock/real 执行模式）。
 
 ## 项目简介
 
 - 技术栈：Python + FastAPI
-- 架构：parser -> schema -> validator -> dsl_generator -> guardrails -> adapter
+- M0 架构：parser -> schema -> validator -> dsl_generator -> guardrails -> adapter
+- Phase2（实验）：agent runtime -> policy -> action validator -> tool registry -> M0 tools
 - 设计原则：模块解耦、规则优先、可测试、默认安全
 
 ## 启动方式
@@ -41,6 +42,7 @@ make dev
 - `ES_REQUEST_TIMEOUT_S`：ES 请求超时秒数（默认 `10.0`）
 - `DEFAULT_SIZE`：默认 size（默认 `20`）
 - `DEFAULT_TIMEOUT_MS`：默认 timeout 毫秒（默认 `5000`）
+- `ENABLE_AGENT_RUNTIME`：是否启用实验性 `POST /agent/_search`（默认 `false`）
 
 ## API 示例
 
@@ -50,7 +52,7 @@ make dev
 GET /health
 ```
 
-### 查询接口
+### M0 查询接口
 
 ```http
 GET /_search
@@ -77,61 +79,30 @@ Content-Type: application/json
 }
 ```
 
-成功响应示例：
+### Phase2 Agent Runtime（实验）
 
-```json
-{
-  "request_id": "uuid",
-  "status": "ok",
-  "intent": {
-    "index": "user",
-    "language": "en",
-    "query_types": ["term", "range", "bool", "filter", "sort"]
-  },
-  "dsl": {
-    "query": {
-      "bool": {
-        "filter": [
-          {"term": {"status": "active"}},
-          {"range": {"age": {"gte": 18}}}
-        ]
-      }
-    },
-    "sort": [{"created_at": {"order": "desc"}}],
-    "size": 20,
-    "from": 0,
-    "timeout": "5s"
-  },
-  "explanation": "在索引 user 中，过滤条件：status eq active; age gte 18；排序：created_at desc；返回 20 条，字段：全部字段。",
-  "warnings": [
-    "DEFAULT_VALUE_APPLIED: timeout=5s"
-  ],
-  "data": {
-    "hits": [],
-    "aggregations": null,
-    "scroll_id": null
-  },
-  "memory": {
-    "session_id": "sess-001",
-    "step_id": "step-1",
-    "stored": true,
-    "store": "memory"
-  },
-  "error": null
-}
+```http
+POST /agent/_search
+Content-Type: application/json
 ```
 
-错误响应示例：
+说明：
+- 默认关闭，需 `ENABLE_AGENT_RUNTIME=true`。
+- 不影响现有 `GET /_search` 行为。
+- 当前为 rule-based policy 骨架，不包含复杂 LLM prompt。
+
+成功响应示例（简化）：
 
 ```json
 {
-  "request_id": "uuid",
-  "status": "error",
-  "error": {
-    "code": "UNKNOWN_FIELD",
-    "message": "Field 'user_agee' does not exist in index 'user'.",
-    "suggestion": "Did you mean 'user_age'?"
-  }
+  "status": "ok",
+  "response": {
+    "status": "ok",
+    "dsl": {"query": {"bool": {"filter": [{"term": {"status": "active"}}]}}}
+  },
+  "trace": [
+    {"step_no": 1, "action_type": "tool_call", "tool_name": "compile_query_ir", "ok": true}
+  ]
 }
 ```
 
@@ -150,8 +121,8 @@ Content-Type: application/json
 
 ## 暂不支持能力
 
-- M1 能力（聚合、会话记忆增强、多步骤执行编排、缓存策略深化等）
-- 复杂自由文本语义理解（当前以规则优先为主）
+- 复杂 LLM prompt 驱动策略
+- aggregation/cache/scroll 全量编排
 - 高级 ES 语法（script、nested、复杂 query_string）
 
 ## 开发与测试
@@ -161,4 +132,4 @@ make lint
 make test
 ```
 
-当前测试覆盖 parser / schema / validator / dsl / guardrails / explainer / API 合约主流程。
+当前测试覆盖 parser / schema / validator / dsl / guardrails / explainer / API 合约主流程，以及 phase2 runtime skeleton 的核心回归。
