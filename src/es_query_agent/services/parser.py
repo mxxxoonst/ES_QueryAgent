@@ -193,6 +193,7 @@ class QueryParser:
         """判断是否出现最近N天/last N days 表达。"""
         return bool(self._LAST_DAYS_EN_PATTERN.search(text) or self._LAST_DAYS_ZH_PATTERN.search(text))
 
+        self,
     def _collect_query_types(
         self,
         filters: list[FilterClause],

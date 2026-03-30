@@ -12,6 +12,8 @@ from es_query_agent.core.errors import QueryAgentError
 from es_query_agent.models.contract import ErrorCode
 
 #从ES的_mapping API中读取mapping
+#Protocol 定义协议接口，任何对象只要有get_mapping(self, index: str) -> dict这个方法就可以当做MappingProvider使用。
+# LocalFileMappingProvider 和 ElasticsearchMappingProvider 实现了这个接口，提供了从本地文件和ES API获取mapping的功能。
 class MappingProvider(Protocol):
     """Abstract mapping provider used by schema service."""
 

@@ -1,4 +1,4 @@
-"""Agent framework package for phase-2 runtime contracts and components."""
+"""Agent framework package for runtime contracts and components."""
 
 from es_query_agent.agent.contracts import (
     ActionType,
@@ -6,6 +6,7 @@ from es_query_agent.agent.contracts import (
     AgentRunResult,
     AgentState,
     AgentStatus,
+    AgentStepTrace,
     ObservationError,
     ToolObservation,
 )
@@ -16,6 +17,7 @@ __all__ = [
     "AgentRunResult",
     "AgentState",
     "AgentStatus",
+    "AgentStepTrace",
     "ObservationError",
     "ToolObservation",
 ]

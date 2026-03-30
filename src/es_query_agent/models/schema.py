@@ -10,10 +10,12 @@ from pydantic import BaseModel, Field
 
 class IndexSchema(BaseModel):
     """Flattened representation of an Elasticsearch index mapping."""
-
+    #index，field_types 是 Pydantic模型字段会参与实例化
     index: str
     field_types: dict[str, str] = Field(default_factory=dict)
-
+    #类变量，不参与实例化
+    #Pydantic模型会将下划线开头的类变量视为私有属性，不会将其作为模型字段进行实例化。
+    # 这些类变量在IndexSchema类中定义了不同类型的ES字段集合，用于判断某个字段是否适合做term/match/range/sort等查询类型，供DSL生成等模块使用。
     _NUMERIC_TYPES = {
         "integer",
         "long",

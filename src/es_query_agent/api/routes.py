@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
 
+from es_query_agent.agent.api_models import AgentContinueRequest
 from es_query_agent.agent.contracts import AgentRunResult
 from es_query_agent.agent.runtime import AgentRuntime
 from es_query_agent.api.deps import get_agent_runtime, get_query_service
@@ -24,8 +25,9 @@ def health() -> dict[str, str]:
 
 @router.get("/_search", response_model=SearchResponse)
 def search(
-    request: SearchRequest = Body(...),
     service: QueryService = Depends(get_query_service),
+    request: SearchRequest = Body(...),
+ 
 ) -> SearchResponse | JSONResponse:
     """执行 parser-first 查询流程。"""
     try:
@@ -35,25 +37,48 @@ def search(
         return JSONResponse(status_code=exc.status_code, content=error_response.model_dump(mode="json"))
 
 
+def _ensure_agent_runtime_enabled() -> ErrorResponse | None:
+    settings = load_settings()
+    if settings.enable_agent_runtime:
+        return None
+    return ErrorResponse(
+        error=ErrorDetail(
+            code=ErrorCode.UNSUPPORTED_OPERATION,
+            message="Agent runtime endpoint is disabled.",
+            suggestion="Set ENABLE_AGENT_RUNTIME=true to enable /agent endpoints.",
+        )
+    )
+
+
 @router.post("/agent/_search", response_model=AgentRunResult)
 def agent_search(
     request: SearchRequest = Body(...),
     runtime: AgentRuntime = Depends(get_agent_runtime),
 ) -> AgentRunResult | JSONResponse:
-    """执行 phase-2 agent runtime 查询流程（feature flag 控制）。"""
-    settings = load_settings()
-    if not settings.enable_agent_runtime:
-        error_response = ErrorResponse(
-            error=ErrorDetail(
-                code=ErrorCode.UNSUPPORTED_OPERATION,
-                message="Agent runtime endpoint is disabled.",
-                suggestion="Set ENABLE_AGENT_RUNTIME=true to enable /agent/_search.",
-            )
-        )
-        return JSONResponse(status_code=404, content=error_response.model_dump(mode="json"))
+    """执行 phase-2/3 agent runtime 查询流程（feature flag 控制）。"""
+    disabled = _ensure_agent_runtime_enabled()
+    if disabled is not None:
+        return JSONResponse(status_code=404, content=disabled.model_dump(mode="json"))
 
     try:
         return runtime.run(request)
+    except QueryAgentError as exc:
+        error_response = ErrorResponse(error=ErrorDetail(code=exc.code, message=exc.message, suggestion=exc.suggestion))
+        return JSONResponse(status_code=exc.status_code, content=error_response.model_dump(mode="json"))
+
+
+@router.post("/agent/_continue", response_model=AgentRunResult)
+def agent_continue(
+    request: AgentContinueRequest = Body(...),
+    runtime: AgentRuntime = Depends(get_agent_runtime),
+) -> AgentRunResult | JSONResponse:
+    """继续 clarification 暂停的 agent 会话。"""
+    disabled = _ensure_agent_runtime_enabled()
+    if disabled is not None:
+        return JSONResponse(status_code=404, content=disabled.model_dump(mode="json"))
+
+    try:
+        return runtime.continue_run(session_id=request.session_id, user_answer=request.user_answer)
     except QueryAgentError as exc:
         error_response = ErrorResponse(error=ErrorDetail(code=exc.code, message=exc.message, suggestion=exc.suggestion))
         return JSONResponse(status_code=exc.status_code, content=error_response.model_dump(mode="json"))

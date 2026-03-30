@@ -1,4 +1,4 @@
-"""Core data contracts for the phase-2 Elasticsearch query agent runtime."""
+"""Core data contracts for Elasticsearch query agent runtime."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ class AgentStatus(StrEnum):
 
 
 class ActionType(StrEnum):
-    """Supported phase-2 action categories."""
+    """Supported action categories."""
 
     TOOL_CALL = "tool_call"
     ASK_CLARIFICATION = "ask_clarification"
@@ -110,7 +110,8 @@ class AgentState(BaseModel):
 
     status: AgentStatus = AgentStatus.RUNNING
     current_step: int = Field(default=0, ge=0)
-    max_steps: int = Field(default=6, ge=1, le=20)
+    max_steps: int = Field(default=6, ge=1, le=50)
+    clarification_turns: int = Field(default=0, ge=0, le=20)
 
     history: list[ToolObservation] = Field(default_factory=list)
     memory_refs: list[str] = Field(default_factory=list)
@@ -130,8 +131,11 @@ class AgentState(BaseModel):
 class AgentRunResult(BaseModel):
     """Structured runtime result for API layer."""
 
+    run_id: str
+    session_id: str
     status: Literal["ok", "clarification_required", "error"]
     response: SearchResponse | None = None
     clarification_question: str | None = None
     error: ErrorDetail | None = None
     trace: list[AgentStepTrace] = Field(default_factory=list)
+    metrics: dict[str, Any] = Field(default_factory=dict)
